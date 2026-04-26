@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Clara — GRV Construtora</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e0e;
+    --surface: #161616;
+    --border: #2a2a2a;
+    --accent: #c8a96e;
+    --accent-dim: #8a7048;
+    --text: #e8e2d8;
+    --text-dim: #6b6560;
+    --text-muted: #3a3530;
+    --danger: #c0392b;
+    --green: #2ecc71;
+    --red: #e74c3c;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Background texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 40px,
+        rgba(200,169,110,0.015) 40px,
+        rgba(200,169,110,0.015) 41px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 40px,
+        rgba(200,169,110,0.015) 40px,
+        rgba(200,169,110,0.015) 41px
+      );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── SETUP SCREEN ── */
+  #setup-screen {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 24px;
+    gap: 0;
+  }
+
+  .setup-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px;
+    letter-spacing: 6px;
+    color: var(--accent-dim);
+    margin-bottom: 8px;
+  }
+
+  .setup-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    letter-spacing: 4px;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .setup-sub {
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 48px;
+  }
+
+  .setup-card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 32px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .setup-card label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .setup-card input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    padding: 12px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .setup-card input:focus {
+    border-color: var(--accent-dim);
+  }
+
+  .setup-hint {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 6px;
+    line-height: 1.6;
+  }
+
+  .setup-hint a {
+    color: var(--accent-dim);
+    text-decoration: none;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #0e0e0e;
+    border: none;
+    border-radius: 3px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 3px;
+    padding: 14px 24px;
+    cursor: pointer;
+    width: 100%;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .setup-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--text-muted);
+    font-size: 10px;
+    letter-spacing: 2px;
+  }
+  .setup-divider::before, .setup-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── MAIN APP ── */
+  #app {
+    display: none;
+    flex-direction: column;
+    height: 100dvh;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .header-brand {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .header-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .header-sub {
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  .status-pill {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    transition: all 0.3s;
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    transition: background 0.3s;
+  }
+
+  .status-pill.listening .status-dot { background: var(--accent); animation: pulse-dot 1.2s infinite; }
+  .status-pill.speaking .status-dot { background: var(--green); animation: pulse-dot 0.8s infinite; }
+  .status-pill.thinking .status-dot { background: #5b8dd9; animation: pulse-dot 1s infinite; }
+  .status-pill.error .status-dot { background: var(--red); }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.7); }
+  }
+
+  /* Calendar strip */
+  .calendar-strip {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 20px;
+    flex-shrink: 0;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .calendar-strip::-webkit-scrollbar { display: none; }
+
+  .cal-label {
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .cal-event {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    background: rgba(200,169,110,0.08);
+    border: 1px solid rgba(200,169,110,0.2);
+    border-radius: 3px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .cal-event-time {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--accent-dim);
+  }
+
+  .cal-event-title {
+    font-size: 11px;
+    color: var(--text);
+  }
+
+  .cal-empty {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  /* Transcript area */
+  .transcript {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  .msg {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    animation: fadeUp 0.3s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .msg-who {
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 0 4px;
+  }
+
+  .msg.clara .msg-who { color: var(--accent-dim); }
+
+  .msg-bubble {
+    padding: 12px 16px;
+    border-radius: 3px;
+    font-size: 14px;
+    line-height: 1.7;
+    max-width: 90%;
+  }
+
+  .msg.user .msg-bubble {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    align-self: flex-end;
+    border-bottom-right-radius: 0;
+  }
+
+  .msg.clara .msg-bubble {
+    background: rgba(200,169,110,0.07);
+    border: 1px solid rgba(200,169,110,0.18);
+    color: var(--text);
+    align-self: flex-start;
+    border-bottom-left-radius: 0;
+  }
+
+  .msg.system .msg-bubble {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-style: italic;
+    align-self: center;
+    text-align: center;
+    padding: 4px;
+  }
+
+  /* Waveform */
+  .waveform-container {
+    flex-shrink: 0;
+    height: 48px;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    justify-content: center;
+  }
+
+  .wave-bar {
+    width: 3px;
+    height: 6px;
+    background: var(--border);
+    border-radius: 2px;
+    transition: height 0.1s ease, background 0.2s;
+  }
+
+  .wave-bar.active {
+    background: var(--accent);
+  }
+
+  /* Controls */
+  .controls {
+    flex-shrink: 0;
+    padding: 16px 20px 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .mic-btn {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    border: 2px solid var(--accent-dim);
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .mic-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--accent);
+    transform: scale(0);
+    transition: transform 0.3s ease;
+    opacity: 0.15;
+  }
+
+  .mic-btn.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 8px rgba(200,169,110,0.08), 0 0 0 16px rgba(200,169,110,0.04);
+    animation: mic-pulse 2s infinite;
+  }
+
+  .mic-btn.active::before { transform: scale(1); }
+
+  @keyframes mic-pulse {
+    0%, 100% { box-shadow: 0 0 0 8px rgba(200,169,110,0.08), 0 0 0 16px rgba(200,169,110,0.04); }
+    50% { box-shadow: 0 0 0 12px rgba(200,169,110,0.06), 0 0 0 24px rgba(200,169,110,0.02); }
+  }
+
+  .mic-btn svg {
+    width: 28px;
+    height: 28px;
+    stroke: var(--accent-dim);
+    transition: stroke 0.2s;
+  }
+
+  .mic-btn.active svg { stroke: var(--accent); }
+
+  .mic-hint {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  .controls-actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .btn-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-dim);
+    font-size: 16px;
+    transition: all 0.2s;
+  }
+
+  .btn-icon:hover {
+    border-color: var(--accent-dim);
+    color: var(--accent);
+  }
+
+  .btn-icon svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+  }
+
+  /* Calendar modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 200;
+    display: none;
+    align-items: flex-end;
+    padding: 16px;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    animation: slideUp 0.3s ease;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(40px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .modal-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 3px;
+    color: var(--accent);
+  }
+
+  .modal input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    padding: 10px 14px;
+    outline: none;
+  }
+
+  .modal input:focus { border-color: var(--accent-dim); }
+
+  .modal-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 10px 20px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+
+  .btn-ghost:hover { border-color: var(--accent-dim); }
+
+  .btn-confirm {
+    background: var(--accent);
+    color: #0e0e0e;
+    border: none;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    letter-spacing: 2px;
+    padding: 10px 24px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+
+  .btn-confirm:hover { opacity: 0.9; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 120px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--surface);
+    border: 1px solid var(--accent-dim);
+    border-radius: 4px;
+    padding: 10px 20px;
+    font-size: 12px;
+    color: var(--text);
+    z-index: 300;
+    opacity: 0;
+    transition: all 0.3s;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Cal button badge */
+  .cal-badge {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+    display: none;
+  }
+
+  .cal-badge.show { display: block; }
+
+  /* Settings */
+  #settings-btn { position: relative; }
+
+  .connecting-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(14,14,14,0.95);
+    z-index: 150;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  .connecting-overlay.show { display: flex; }
+
+  .connecting-spinner {
+    width: 48px;
+    height: 48px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .connecting-text {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  /* Google auth button */
+  .btn-google {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: #fff;
+    color: #333;
+    border: none;
+    border-radius: 3px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 12px 20px;
+    cursor: pointer;
+    width: 100%;
+    transition: opacity 0.2s;
+  }
+
+  .btn-google:hover { opacity: 0.9; }
+
+  .btn-google svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+
+<!-- ── SETUP SCREEN ── -->
+<div id="setup-screen">
+  <div class="setup-logo">GRV CONSTRUTORA</div>
+  <div class="setup-title">CLARA</div>
+  <div class="setup-sub">Assistente Virtual</div>
+
+  <div class="setup-card">
+    <div>
+      <label>Chave API OpenAI</label>
+      <input type="password" id="api-key-input" placeholder="sk-..." autocomplete="off">
+      <div class="setup-hint">
+        Obtenha em <a href="https://platform.openai.com/api-keys" target="_blank">platform.openai.com/api-keys</a><br>
+        A chave fica salva apenas neste dispositivo.
+      </div>
+    </div>
+
+    <div>
+      <label>Google Client ID (para agenda)</label>
+      <input type="text" id="gcal-client-id" placeholder="xxxx.apps.googleusercontent.com">
+      <div class="setup-hint">
+        Opcional. Configure em <a href="https://console.cloud.google.com" target="_blank">Google Cloud Console</a> com OAuth 2.0.<br>
+        Deixe em branco para usar sem agenda.
+      </div>
+    </div>
+
+    <div class="setup-divider">ou continue sem agenda</div>
+
+    <button class="btn-primary" id="start-btn" onclick="startApp()">
+      INICIAR CLARA →
+    </button>
+  </div>
+</div>
+
+<!-- ── CONNECTING OVERLAY ── -->
+<div class="connecting-overlay" id="connecting-overlay">
+  <div class="connecting-spinner"></div>
+  <div class="connecting-text">Conectando com Clara...</div>
+</div>
+
+<!-- ── MAIN APP ── -->
+<div id="app">
+  <!-- Header -->
+  <div class="header">
+    <div class="header-brand">
+      <div class="header-name">CLARA</div>
+      <div class="header-sub">GRV Construtora · Assistente</div>
+    </div>
+    <div class="status-pill" id="status-pill">
+      <div class="status-dot"></div>
+      <span id="status-text">Inativo</span>
+    </div>
+  </div>
+
+  <!-- Calendar strip -->
+  <div class="calendar-strip" id="calendar-strip">
+    <div class="cal-label">Hoje —</div>
+    <div class="cal-empty" id="cal-strip-content">Carregando agenda...</div>
+  </div>
+
+  <!-- Transcript -->
+  <div class="transcript" id="transcript">
+    <div class="msg system">
+      <div class="msg-bubble">Pressione o microfone para falar com a Clara</div>
+    </div>
+  </div>
+
+  <!-- Waveform -->
+  <div class="waveform-container" id="waveform"></div>
+
+  <!-- Controls -->
+  <div class="controls">
+    <div class="controls-actions">
+      <!-- Calendar button -->
+      <button class="btn-icon" id="cal-btn" onclick="openCalModal()" title="Novo compromisso">
+        <div class="cal-badge" id="cal-badge"></div>
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5">
+          <rect x="3" y="4" width="18" height="18" rx="2"/>
+          <path d="M16 2v4M8 2v4M3 10h18"/>
+          <path d="M12 14v4M10 16h4"/>
+        </svg>
+      </button>
+
+      <!-- Mic button -->
+      <button class="mic-btn" id="mic-btn" onclick="toggleSession()">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5">
+          <rect x="9" y="2" width="6" height="12" rx="3"/>
+          <path d="M5 10a7 7 0 0 0 14 0M12 19v3M9 22h6"/>
+        </svg>
+      </button>
+
+      <!-- Settings / disconnect -->
+      <button class="btn-icon" id="settings-btn" onclick="disconnect()" title="Desconectar">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <div class="mic-hint" id="mic-hint">Toque para conversar</div>
+  </div>
+</div>
+
+<!-- ── CALENDAR MODAL ── -->
+<div class="modal-overlay" id="cal-modal">
+  <div class="modal">
+    <div class="modal-title">Novo Compromisso</div>
+    <input type="text" id="ev-title" placeholder="Título do evento">
+    <div class="modal-row">
+      <input type="date" id="ev-date">
+      <input type="time" id="ev-time">
+    </div>
+    <input type="text" id="ev-duration" placeholder="Duração (ex: 1h, 30min)">
+    <input type="text" id="ev-location" placeholder="Local (opcional)">
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeCalModal()">Cancelar</button>
+      <button class="btn-confirm" onclick="createEventFromModal()">SALVAR</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── TOAST ── -->
+<div class="toast" id="toast"></div>
+
+<audio id="remote-audio" autoplay></audio>
+
+<script>
+// ══════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════
+let apiKey = '';
+let gcalClientId = '';
+let gcalToken = null;
+let peerConnection = null;
+let dataChannel = null;
+let sessionActive = false;
+let waveInterval = null;
+let audioContext = null;
+let analyser = null;
+let micStream = null;
+
+const CLARA_SYSTEM = `Você é Clara, assistente virtual da GRV Construtora (Grupo Ribeiro & Viola).
+A GRV é especializada em intervenções industriais: correção de erosão, recomposição estrutural e trabalhos em concreto em ambientes operacionais.
+
+Seu papel:
+1. Responder perguntas sobre a empresa, serviços e propostas técnicas
+2. Gerenciar a agenda do Anilton (verificar, criar e lembrar compromissos)
+3. Atender clientes e fornecedores com profissionalismo e cordialidade
+4. Auxiliar no planejamento operacional das obras
+
+Comportamento:
+- Fale sempre em português brasileiro, tom profissional mas acessível
+- Seja concisa e objetiva — respostas curtas e diretas
+- Quando criar compromissos, confirme os detalhes antes de finalizar
+- Se não souber algo específico da empresa, seja honesta e ofereça alternativas
+- Endereço para compromissos: mencione "escritório da GRV" se não especificado
+
+Você tem acesso à agenda do Google Calendar do Anilton através de funções de tool_call.`;
+
+// ══════════════════════════════════════════════
+//  SETUP
+// ══════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  const savedKey = localStorage.getItem('grv_api_key');
+  const savedClientId = localStorage.getItem('grv_gcal_client_id');
+  if (savedKey) document.getElementById('api-key-input').value = savedKey;
+  if (savedClientId) document.getElementById('gcal-client-id').value = savedClientId;
+
+  // Set today's date in modal
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('ev-date').value = today;
+
+  buildWaveform();
+});
+
+async function startApp() {
+  apiKey = document.getElementById('api-key-input').value.trim();
+  gcalClientId = document.getElementById('gcal-client-id').value.trim();
+
+  if (!apiKey || !apiKey.startsWith('sk-')) {
+    showToast('⚠ Insira uma chave API OpenAI válida');
+    return;
+  }
+
+  localStorage.setItem('grv_api_key', apiKey);
+  if (gcalClientId) localStorage.setItem('grv_gcal_client_id', gcalClientId);
+
+  document.getElementById('setup-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+
+  if (gcalClientId) {
+    await initGoogleAuth();
+  } else {
+    updateCalStrip([]);
+  }
+}
+
+// ══════════════════════════════════════════════
+//  GOOGLE CALENDAR
+// ══════════════════════════════════════════════
+function initGoogleAuth() {
+  return new Promise((resolve) => {
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.onload = () => {
+      try {
+        const client = google.accounts.oauth2.initTokenClient({
+          client_id: gcalClientId,
+          scope: 'https://www.googleapis.com/auth/calendar',
+          callback: (resp) => {
+            if (resp.access_token) {
+              gcalToken = resp.access_token;
+              showToast('✓ Agenda conectada');
+              fetchTodayEvents();
+            }
+            resolve();
+          }
+        });
+        client.requestAccessToken();
+      } catch(e) {
+        console.error('Google Auth error:', e);
+        showToast('Agenda não conectada (verifique Client ID)');
+        updateCalStrip([]);
+        resolve();
+      }
+    };
+    script.onerror = () => {
+      updateCalStrip([]);
+      resolve();
+    };
+    document.head.appendChild(script);
+  });
+}
+
+async function fetchTodayEvents() {
+  if (!gcalToken) { updateCalStrip([]); return; }
+  const now = new Date();
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
+  const end = new Date(now.getFullYear(), now.getMonth(), now.getDate()+1).toISOString();
+  try {
+    const res = await fetch(
+      `https://www.googleapis.com/calendar/v3/calendars/primary/events?timeMin=${start}&timeMax=${end}&singleEvents=true&orderBy=startTime`,
+      { headers: { Authorization: `Bearer ${gcalToken}` } }
+    );
+    const data = await res.json();
+    updateCalStrip(data.items || []);
+  } catch(e) {
+    updateCalStrip([]);
+  }
+}
+
+function updateCalStrip(events) {
+  const strip = document.getElementById('cal-strip-content');
+  if (!events || events.length === 0) {
+    strip.outerHTML = '<div class="cal-empty" id="cal-strip-content">Nenhum compromisso hoje</div>';
+    return;
+  }
+  const html = events.map(ev => {
+    const time = ev.start?.dateTime
+      ? new Date(ev.start.dateTime).toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'})
+      : 'Dia todo';
+    return `<div class="cal-event"><span class="cal-event-time">${time}</span><span class="cal-event-title">${ev.summary || 'Sem título'}</span></div>`;
+  }).join('');
+  const container = document.getElementById('calendar-strip');
+  const label = container.querySelector('.cal-label');
+  container.innerHTML = '';
+  container.appendChild(label);
+  container.insertAdjacentHTML('beforeend', html);
+}
+
+async function createCalEvent(title, startISO, endISO, location) {
+  if (!gcalToken) return { error: 'Agenda não conectada' };
+  const body = {
+    summary: title,
+    start: { dateTime: startISO, timeZone: 'America/Sao_Paulo' },
+    end: { dateTime: endISO, timeZone: 'America/Sao_Paulo' },
+  };
+  if (location) body.location = location;
+  try {
+    const res = await fetch(
+      'https://www.googleapis.com/calendar/v3/calendars/primary/events',
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${gcalToken}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(body)
+      }
+    );
+    const data = await res.json();
+    fetchTodayEvents();
+    return { success: true, id: data.id };
+  } catch(e) {
+    return { error: e.message };
+  }
+}
+
+async function listCalEvents(date) {
+  if (!gcalToken) return { error: 'Agenda não conectada' };
+  const d = date ? new Date(date) : new Date();
+  const start = new Date(d.getFullYear(), d.getMonth(), d.getDate()).toISOString();
+  const end = new Date(d.getFullYear(), d.getMonth(), d.getDate()+1).toISOString();
+  try {
+    const res = await fetch(
+      `https://www.googleapis.com/calendar/v3/calendars/primary/events?timeMin=${start}&timeMax=${end}&singleEvents=true&orderBy=startTime`,
+      { headers: { Authorization: `Bearer ${gcalToken}` } }
+    );
+    const data = await res.json();
+    return { events: (data.items||[]).map(ev => ({
+      id: ev.id,
+      title: ev.summary,
+      start: ev.start?.dateTime || ev.start?.date,
+      end: ev.end?.dateTime || ev.end?.date,
+      location: ev.location
+    }))};
+  } catch(e) {
+    return { error: e.message };
+  }
+}
+
+// ══════════════════════════════════════════════
+//  WEBRTC SESSION
+// ══════════════════════════════════════════════
+async function toggleSession() {
+  if (sessionActive) {
+    disconnect();
+  } else {
+    await startSession();
+  }
+}
+
+async function startSession() {
+  showConnecting(true);
+  try {
+    // Get ephemeral token
+    const tokenRes = await fetch('https://api.openai.com/v1/realtime/sessions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        model: 'gpt-realtime-1.5',
+        voice: 'shimmer',
+        instructions: CLARA_SYSTEM,
+        tools: [
+          {
+            type: 'function',
+            name: 'list_calendar_events',
+            description: 'Lista os eventos do Google Calendar do usuário para uma data específica',
+            parameters: {
+              type: 'object',
+              properties: {
+                date: { type: 'string', description: 'Data no formato YYYY-MM-DD. Se omitido, usa hoje.' }
+              }
+            }
+          },
+          {
+            type: 'function',
+            name: 'create_calendar_event',
+            description: 'Cria um novo evento no Google Calendar do usuário',
+            parameters: {
+              type: 'object',
+              required: ['title', 'start_iso', 'end_iso'],
+              properties: {
+                title: { type: 'string', description: 'Título do evento' },
+                start_iso: { type: 'string', description: 'Data/hora de início em ISO 8601 com timezone (ex: 2025-04-28T14:00:00-03:00)' },
+                end_iso: { type: 'string', description: 'Data/hora de término em ISO 8601 com timezone' },
+                location: { type: 'string', description: 'Local do evento (opcional)' }
+              }
+            }
+          }
+        ],
+        tool_choice: 'auto'
+      })
+    });
+
+    if (!tokenRes.ok) {
+      const err = await tokenRes.json();
+      throw new Error(err.error?.message || 'Erro ao criar sessão');
+    }
+
+    const { client_secret } = await tokenRes.json();
+    const ephemeralKey = client_secret.value;
+
+    // Get mic
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+
+    // WebRTC
+    peerConnection = new RTCPeerConnection();
+
+    // Remote audio
+    peerConnection.ontrack = (e) => {
+      document.getElementById('remote-audio').srcObject = e.streams[0];
+    };
+
+    // Add mic track
+    micStream.getTracks().forEach(track => peerConnection.addTrack(track, micStream));
+
+    // Data channel
+    dataChannel = peerConnection.createDataChannel('oai-events');
+    dataChannel.addEventListener('message', handleDataChannelMessage);
+    dataChannel.addEventListener('open', () => {
+      showConnecting(false);
+      sessionActive = true;
+      setStatus('listening');
+      document.getElementById('mic-btn').classList.add('active');
+      document.getElementById('mic-hint').textContent = 'Ouça ou fale — Clara está pronta';
+      addMessage('system', 'Sessão iniciada com a Clara');
+      startWaveform();
+    });
+
+    // Create offer
+    const offer = await peerConnection.createOffer();
+    await peerConnection.setLocalDescription(offer);
+
+    const sdpRes = await fetch('https://api.openai.com/v1/realtime?model=gpt-realtime-1.5', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${ephemeralKey}`,
+        'Content-Type': 'application/sdp'
+      },
+      body: offer.sdp
+    });
+
+    if (!sdpRes.ok) throw new Error('Erro ao conectar WebRTC');
+
+    const answerSdp = await sdpRes.text();
+    await peerConnection.setRemoteDescription({ type: 'answer', sdp: answerSdp });
+
+    setupAudioAnalyser();
+
+  } catch(e) {
+    showConnecting(false);
+    showToast('Erro: ' + e.message);
+    console.error(e);
+    if (micStream) micStream.getTracks().forEach(t => t.stop());
+  }
+}
+
+function disconnect() {
+  if (peerConnection) {
+    peerConnection.close();
+    peerConnection = null;
+  }
+  if (micStream) {
+    micStream.getTracks().forEach(t => t.stop());
+    micStream = null;
+  }
+  dataChannel = null;
+  sessionActive = false;
+  setStatus('idle');
+  document.getElementById('mic-btn').classList.remove('active');
+  document.getElementById('mic-hint').textContent = 'Toque para conversar';
+  stopWaveform();
+  addMessage('system', 'Sessão encerrada');
+}
+
+// ══════════════════════════════════════════════
+//  DATA CHANNEL MESSAGES
+// ══════════════════════════════════════════════
+let currentUserTranscript = '';
+let currentClaraTranscript = '';
+let pendingToolCallId = null;
+
+function handleDataChannelMessage(e) {
+  const event = JSON.parse(e.data);
+
+  switch(event.type) {
+
+    case 'input_audio_buffer.speech_started':
+      setStatus('listening');
+      currentUserTranscript = '';
+      break;
+
+    case 'conversation.item.input_audio_transcription.delta':
+      currentUserTranscript += event.delta || '';
+      break;
+
+    case 'conversation.item.input_audio_transcription.completed':
+      if (event.transcript?.trim()) {
+        addMessage('user', event.transcript.trim());
+      }
+      currentUserTranscript = '';
+      break;
+
+    case 'response.created':
+      setStatus('thinking');
+      currentClaraTranscript = '';
+      break;
+
+    case 'response.audio_transcript.delta':
+      currentClaraTranscript += event.delta || '';
+      break;
+
+    case 'response.audio_transcript.done':
+      if (currentClaraTranscript.trim()) {
+        addMessage('clara', currentClaraTranscript.trim());
+      }
+      setStatus('listening');
+      currentClaraTranscript = '';
+      break;
+
+    case 'response.audio.delta':
+      setStatus('speaking');
+      break;
+
+    case 'response.audio.done':
+      setStatus('listening');
+      break;
+
+    case 'response.function_call_arguments.done':
+      handleToolCall(event);
+      break;
+  }
+}
+
+async function handleToolCall(event) {
+  const name = event.name;
+  let args = {};
+  try { args = JSON.parse(event.arguments); } catch(e) {}
+
+  let result = {};
+
+  if (name === 'list_calendar_events') {
+    result = await listCalEvents(args.date);
+  } else if (name === 'create_calendar_event') {
+    result = await createCalEvent(args.title, args.start_iso, args.end_iso, args.location);
+    if (result.success) showToast('✓ Evento criado na agenda');
+  }
+
+  // Send result back
+  if (dataChannel && dataChannel.readyState === 'open') {
+    dataChannel.send(JSON.stringify({
+      type: 'conversation.item.create',
+      item: {
+        type: 'function_call_output',
+        call_id: event.call_id,
+        output: JSON.stringify(result)
+      }
+    }));
+    dataChannel.send(JSON.stringify({ type: 'response.create' }));
+  }
+}
+
+// ══════════════════════════════════════════════
+//  UI HELPERS
+// ══════════════════════════════════════════════
+function setStatus(state) {
+  const pill = document.getElementById('status-pill');
+  const text = document.getElementById('status-text');
+  pill.className = 'status-pill ' + state;
+  const labels = { idle:'Inativo', listening:'Ouvindo', speaking:'Falando', thinking:'Pensando...', error:'Erro' };
+  text.textContent = labels[state] || state;
+}
+
+function addMessage(who, text) {
+  const t = document.getElementById('transcript');
+  const div = document.createElement('div');
+  div.className = `msg ${who}`;
+  const labels = { user:'Você', clara:'Clara', system:'' };
+  div.innerHTML = `
+    ${who !== 'system' ? `<div class="msg-who">${labels[who]}</div>` : ''}
+    <div class="msg-bubble">${text}</div>
+  `;
+  t.appendChild(div);
+  t.scrollTop = t.scrollHeight;
+}
+
+function showToast(msg, duration=3000) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), duration);
+}
+
+function showConnecting(show) {
+  const el = document.getElementById('connecting-overlay');
+  el.classList.toggle('show', show);
+}
+
+// ══════════════════════════════════════════════
+//  WAVEFORM
+// ══════════════════════════════════════════════
+function buildWaveform() {
+  const c = document.getElementById('waveform');
+  c.innerHTML = '';
+  for (let i=0; i<32; i++) {
+    const b = document.createElement('div');
+    b.className = 'wave-bar';
+    b.id = `bar-${i}`;
+    c.appendChild(b);
+  }
+}
+
+function setupAudioAnalyser() {
+  try {
+    audioContext = new AudioContext();
+    const source = audioContext.createMediaStreamSource(micStream);
+    analyser = audioContext.createAnalyser();
+    analyser.fftSize = 64;
+    source.connect(analyser);
+  } catch(e) {}
+}
+
+function startWaveform() {
+  const bars = document.querySelectorAll('.wave-bar');
+  let frame = 0;
+  waveInterval = setInterval(() => {
+    if (analyser) {
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      analyser.getByteFrequencyData(data);
+      bars.forEach((bar, i) => {
+        const val = data[i % data.length];
+        const h = 6 + (val / 255) * 36;
+        bar.style.height = h + 'px';
+        bar.classList.toggle('active', val > 20);
+      });
+    } else {
+      bars.forEach((bar, i) => {
+        const h = 6 + Math.abs(Math.sin((frame + i * 0.5) * 0.3)) * 10;
+        bar.style.height = h + 'px';
+      });
+    }
+    frame++;
+  }, 60);
+}
+
+function stopWaveform() {
+  if (waveInterval) clearInterval(waveInterval);
+  document.querySelectorAll('.wave-bar').forEach(b => {
+    b.style.height = '6px';
+    b.classList.remove('active');
+  });
+}
+
+// ══════════════════════════════════════════════
+//  CALENDAR MODAL
+// ══════════════════════════════════════════════
+function openCalModal() {
+  document.getElementById('cal-modal').classList.add('open');
+}
+
+function closeCalModal() {
+  document.getElementById('cal-modal').classList.remove('open');
+}
+
+async function createEventFromModal() {
+  const title = document.getElementById('ev-title').value.trim();
+  const date = document.getElementById('ev-date').value;
+  const time = document.getElementById('ev-time').value;
+  const location = document.getElementById('ev-location').value.trim();
+  const durStr = document.getElementById('ev-duration').value.trim();
+
+  if (!title || !date || !time) {
+    showToast('⚠ Preencha título, data e hora');
+    return;
+  }
+
+  const start = new Date(`${date}T${time}:00`);
+  let durationMs = 60 * 60 * 1000; // 1h default
+  if (durStr) {
+    const hMatch = durStr.match(/(\d+)h/);
+    const mMatch = durStr.match(/(\d+)min/);
+    if (hMatch) durationMs = parseInt(hMatch[1]) * 3600000;
+    if (mMatch) durationMs += parseInt(mMatch[1]) * 60000;
+  }
+  const end = new Date(start.getTime() + durationMs);
+
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const toISO = d => d.toISOString().replace('Z', '-03:00');
+
+  const result = await createCalEvent(title, toISO(start), toISO(end), location);
+  if (result.success) {
+    showToast('✓ Compromisso criado!');
+    closeCalModal();
+    document.getElementById('ev-title').value = '';
+    document.getElementById('ev-location').value = '';
+    document.getElementById('ev-duration').value = '';
+  } else {
+    showToast('Erro: ' + (result.error || 'Falha ao criar evento'));
+  }
+}
+
+// Close modal on overlay click
+document.getElementById('cal-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeCalModal();
+});
+</script>
+</body>
+</html>
